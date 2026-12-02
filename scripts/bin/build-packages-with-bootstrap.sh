@@ -45,35 +45,28 @@ if [[ ${#packages[@]} -eq 0 ]]; then
 	exit 0
 fi
 
-export TERMUX_ARCH
-export TERMUX_SCRIPTDIR
-
-mapfile -t repo_paths < <(python3 -c 'import json; print("\n".join(k for k in json.load(open("repo.json")) if k != "pkg_format"))')
-
-repo_path_for_pkg() {
-	local pkg="$1" repo_path
-	for repo_path in "${repo_paths[@]}"; do
-		if [[ -d "$repo_path/$pkg" ]]; then
-			echo "$repo_path"
-			return 0
-		fi
-	done
-	return 1
-}
-
 needs_bootstrap="false"
-for pkg in "${packages[@]}"; do
-	if [[ "$pkg" == "tk" ]]; then
-		needs_bootstrap="true"
-		break
-	fi
-	repo_path="$(repo_path_for_pkg "$pkg")" || continue
-	build_order="$(python3 scripts/buildorder.py "$repo_path/$pkg" "${repo_paths[@]}" 2>/dev/null)" || build_order=""
-	if grep -q 'packages/tk$' <<< "$build_order"; then
-		needs_bootstrap="true"
-		break
-	fi
-done
+if ./scripts/run-docker.sh bash -c '
+	cd /home/builder/termux-packages || exit 1
+	repo_paths=$(python3 -c "import json; print(\" \".join(k for k in json.load(open(\"repo.json\")) if k != \"pkg_format\"))") || exit 1
+	for pkg in "$@"; do
+		if [ "$pkg" = "tk" ]; then
+			exit 0
+		fi
+		for repo_path in $repo_paths; do
+			if [ -d "$repo_path/$pkg" ]; then
+				build_order=$(python3 scripts/buildorder.py "$repo_path/$pkg" $repo_paths 2>/dev/null) || build_order=""
+				if grep -q "packages/tk$" <<< "$build_order"; then
+					exit 0
+				fi
+				break
+			fi
+		done
+	done
+	exit 1
+' detect-tk-cycle "${packages[@]}"; then
+	needs_bootstrap="true"
+fi
 
 if [[ "$needs_bootstrap" == "true" ]]; then
 	echo "INFO: Dependency cycle through 'tk' detected, running bootstrap build phases..."

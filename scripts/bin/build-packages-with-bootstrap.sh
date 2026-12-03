@@ -68,6 +68,28 @@ if ./scripts/run-docker.sh bash -c '
 	needs_bootstrap="true"
 fi
 
+needs_sndfile_bootstrap="false"
+if ./scripts/run-docker.sh bash -c '
+	cd /home/builder/termux-packages || exit 1
+	repo_paths=$(python3 -c "import json; print(\" \".join(k for k in json.load(open(\"repo.json\")) if k != \"pkg_format\"))") || exit 1
+	for pkg in "$@"; do
+		for repo_path in $repo_paths; do
+			if [ -d "$repo_path/$pkg" ]; then
+				build_order=$(python3 scripts/buildorder.py "$repo_path/$pkg" $repo_paths 2>/dev/null) || build_order=""
+				if grep -q "packages/libmpg123$" <<< "$build_order" \
+					&& grep -q "packages/libsndfile$" <<< "$build_order" \
+					&& grep -q "packages/pulseaudio$" <<< "$build_order"; then
+					exit 0
+				fi
+				break
+			fi
+		done
+	done
+	exit 1
+' detect-sndfile-cycle "${packages[@]}"; then
+	needs_sndfile_bootstrap="true"
+fi
+
 if [[ "$needs_bootstrap" == "true" ]]; then
 	echo "INFO: Dependency cycle through 'tk' detected, running bootstrap build phases..."
 	python_build_script="packages/python/build.sh"
@@ -99,6 +121,41 @@ if [[ "$needs_bootstrap" == "true" ]]; then
 
 	echo "INFO: Bootstrap phase 3/3: rebuilding 'python' with tkinter support..."
 	./scripts/run-docker.sh -d ./build-package.sh -f -C -a "$TERMUX_ARCH" python
+fi
+
+if [[ "$needs_sndfile_bootstrap" == "true" ]]; then
+	echo "INFO: Dependency cycle through 'libsndfile' detected, running bootstrap build phases..."
+	mpg123_build_script="packages/libmpg123/build.sh"
+	mpg123_subpackage="packages/libmpg123/mpg123.subpackage.sh"
+	mpg123_build_script_backup="$(mktemp)"
+	mpg123_subpackage_backup="$(mktemp)"
+	cp "$mpg123_build_script" "$mpg123_build_script_backup"
+	cp "$mpg123_subpackage" "$mpg123_subpackage_backup"
+
+	restore_mpg123() {
+		cp "$mpg123_build_script_backup" "$mpg123_build_script"
+		cp "$mpg123_subpackage_backup" "$mpg123_subpackage"
+		rm -f "$mpg123_build_script_backup" "$mpg123_subpackage_backup"
+	}
+	trap restore_mpg123 EXIT
+
+	sed -i '/^TERMUX_PKG_BUILD_DEPENDS="pulseaudio"$/d' "$mpg123_build_script"
+	sed -i '/^TERMUX_SUBPKG_DEPENDS="pulseaudio"$/d' "$mpg123_subpackage"
+
+	echo "INFO: Bootstrap phase 1/4: building 'libmpg123' without 'pulseaudio'..."
+	./scripts/run-docker.sh -d ./build-package.sh -f -C -a "$TERMUX_ARCH" libmpg123
+
+	echo "INFO: Bootstrap phase 2/4: building 'libsndfile'..."
+	./scripts/run-docker.sh -d ./build-package.sh -f -C -a "$TERMUX_ARCH" libsndfile
+
+	echo "INFO: Bootstrap phase 3/4: building 'pulseaudio'..."
+	./scripts/run-docker.sh -d ./build-package.sh -f -C -a "$TERMUX_ARCH" pulseaudio
+
+	restore_mpg123
+	trap - EXIT
+
+	echo "INFO: Bootstrap phase 4/4: rebuilding 'libmpg123' with 'pulseaudio'..."
+	./scripts/run-docker.sh -d ./build-package.sh -f -C -a "$TERMUX_ARCH" libmpg123
 fi
 
 echo "INFO: Building requested packages: ${packages[*]}"

@@ -71,6 +71,7 @@ termux_step_post_make_install() {
 		TERMUX_PKG_BUILDDIR="$TERMUX_PKG_TMPDIR/mpg123-pulse-build"
 		TERMUX_PKG_SRCDIR="$TERMUX_PKG_TMPDIR/mpg123-pulse-src"
 		mkdir -p "$TERMUX_PKG_BUILDDIR" "$TERMUX_PKG_SRCDIR"
+		termux_step_pre_configure() { :; }
 		# Sourcing another build script for nested build
 		. "$TERMUX_PKG_BUILDER_DIR/build.sh"
 		cd "$TERMUX_PKG_CACHEDIR"

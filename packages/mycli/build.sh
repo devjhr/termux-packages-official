@@ -1,10 +1,11 @@
-TERMUX_PKG_HOMEPAGE=https://mycli.net
+TERMUX_PKG_HOMEPAGE="https://mycli.net"
 TERMUX_PKG_DESCRIPTION="CLI for MySQL/MariaDB with auto-completion and syntax highlighting"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Databases"
 TERMUX_PKG_LICENSE="BSD 3-Clause"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.32.3"
+TERMUX_PKG_VERSION="2.33.3"
 TERMUX_PKG_SRCURL="https://github.com/dbcli/mycli/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=2385bf8fa1ac3c72b0343a55ce365579fba32a083a93af526a85a504be2cb447
+TERMUX_PKG_SHA256=f018d07ae95e165a268a9d77b363745c0eb31d42fcfd184b360bc85fe26e6cfa
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_DEPENDS="python, python-pip, python-cryptography, python-pycryptodomex"
 TERMUX_PKG_RECOMMENDS="fzf"

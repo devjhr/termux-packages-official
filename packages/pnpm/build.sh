@@ -1,12 +1,13 @@
-TERMUX_PKG_HOMEPAGE=https://pnpm.io
+TERMUX_PKG_HOMEPAGE="https://pnpm.io"
 TERMUX_PKG_DESCRIPTION="Fast, disk space efficient package manager for JavaScript"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Development"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="12.26.0"
+TERMUX_PKG_VERSION="12.30.1"
 TERMUX_PKG_SRCURL="https://github.com/pnpm/pnpm/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=9ff410f3d5e78405452d7e992dbd5888304f82b6a36c2452d01f3db4b0eeda65
+TERMUX_PKG_SHA256=fab45374787cee4a7e26c7e2ec4d4a8ea00d6256e671e5250b2cbb038da50e07
 TERMUX_PKG_DEPENDS="git, nodejs | nodejs-lts"
-TERMUX_PKG_UPDATE_TAG_TYPE="newest-tag"
+TERMUX_PKG_UPDATE_VERSION_REGEXP="^v?[0-9]+\.[0-9]+\.[0-9]+$"
 TERMUX_PKG_BUILD_IN_SRC=true
 TERMUX_PKG_AUTO_UPDATE=true
 
@@ -74,6 +75,14 @@ termux_step_post_make_install() {
 	# $TERMUX_PREFIX - not wanted in the package.
 	rm -f "${TERMUX_PREFIX}/.crates.toml" "${TERMUX_PREFIX}/.crates2.json"
 
-	# Create symlink for pnpx pointing to pnpm
-	ln -sf pnpm "${TERMUX_PREFIX}/bin/pnpx"
+	# pnpx/pnx must be wrappers, not symlinks: pnpm detects the alias from
+	# its resolved exe name, which would be "pnpm" through a symlink.
+	local _alias
+	for _alias in pnpx pnx; do
+		cat > "${TERMUX_PREFIX}/bin/${_alias}" <<-EOF
+			#!${TERMUX_PREFIX}/bin/sh
+			exec "${TERMUX_PREFIX}/bin/pnpm" dlx "\$@"
+		EOF
+		chmod 755 "${TERMUX_PREFIX}/bin/${_alias}"
+	done
 }

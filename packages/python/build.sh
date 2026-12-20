@@ -6,20 +6,20 @@ TERMUX_PKG_LICENSE_FILE="LICENSE"
 TERMUX_PKG_MAINTAINER="Yaksh Bariya <thunder-coding@termux.dev>"
 # Revbump tk after updating
 TERMUX_PKG_VERSION=(
-	"3.14.10"
+	"3.14.11"
 	"f358ab52bf2932ad55b1a72a29c9762169e6ac47"
 )
-TERMUX_PKG_REVISION=2
 TERMUX_PKG_SRCURL=(
 	"https://www.python.org/ftp/python/${TERMUX_PKG_VERSION[0]}/Python-${TERMUX_PKG_VERSION[0]}.tar.xz"
 	"https://salsa.debian.org/cpython-team/python3-defaults/-/archive/${TERMUX_PKG_VERSION[1]}/python3-defaults-${TERMUX_PKG_VERSION[1]}.tar.gz"
 )
 TERMUX_PKG_SHA256=(
-	de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
+	700b6544c39dab58dcde2d9358e77a3408995aa1bf9fa6eb51105432fe4e6335
 	3b7a76c144d39f5c4a2c7789fd4beb3266980c2e667ad36167e1e7a357c684b0
 )
 TERMUX_PKG_AUTO_UPDATE=false
-TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl, readline, zlib, zstd"
+TERMUX_PKG_DEPENDS="gdbm, libandroid-posix-semaphore, libandroid-support, libbz2, libcrypt, libexpat, libffi, liblzma, libsqlite, ncurses, ncurses-ui-libs, openssl (>= 1:4.1.1), readline, zlib, zstd"
+TERMUX_PKG_PRE_DEPENDS="openssl (>= 1:4.1.1)"
 TERMUX_PKG_RECOMMENDS="python-ensurepip-wheels, python-pip, python-tkinter"
 TERMUX_PKG_BREAKS="python2 (<= 2.7.15), python-dev"
 TERMUX_PKG_REPLACES="python-dev"
@@ -101,6 +101,7 @@ termux_step_pre_configure() {
 	# if extension modules should be built (specifically, the
 	# zlib extension module is not built without this):
 	CPPFLAGS+=" -I$TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/include"
+	CPPFLAGS+=" -DOPENSSL_NO_SSL3 -DOPENSSL_NO_SSL3_METHOD -DOPENSSL_NO_TLS1_METHOD -DOPENSSL_NO_TLS1_1_METHOD -DOPENSSL_NO_TLS1_2_METHOD"
 	# Without this all symbols are removed from the built libpython3.so
 	LDFLAGS="${LDFLAGS/-Wl,--as-needed/}"
 	LDFLAGS+=" -L$TERMUX_STANDALONE_TOOLCHAIN/sysroot/usr/lib"

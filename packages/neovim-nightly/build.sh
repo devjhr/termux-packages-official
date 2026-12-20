@@ -1,13 +1,12 @@
 TERMUX_PKG_HOMEPAGE=https://neovim.io/
 TERMUX_PKG_DESCRIPTION="Ambitious Vim-fork focused on extensibility and agility (nvim-nightly)"
 TERMUX_PKG_LICENSE="Apache-2.0, VIM License"
-TERMUX_PKG_LICENSE_FILE="LICENSE.txt"
 TERMUX_PKG_MAINTAINER="Joshua Kahn <tom@termux.dev>"
-TERMUX_PKG_VERSION="0.13.0~dev-2250+g55fe5f0617"
+TERMUX_PKG_VERSION="0.14.0~dev-81+gbd1947bf2d"
 TERMUX_PKG_SRCURL="https://github.com/neovim/neovim/archive/${TERMUX_PKG_VERSION##*+g}.tar.gz"
-TERMUX_PKG_SHA256=a6851ea75e2b8c0c0945adddc2b8ccbc0b7b3a0e14ab788f8db5fd6ac7fffb28
+TERMUX_PKG_SHA256=9df15c93451abafa68f774887ea20e56dd15f0b1c50332070ab095d1d759a0bb
 TERMUX_PKG_REPOLOGY_METADATA_VERSION="${TERMUX_PKG_VERSION%%~*}"
-TERMUX_PKG_DEPENDS="libandroid-support, libiconv, libmsgpack, libunibilium, libuv, libvterm (>= 1:0.3-0), lua51-lpeg, luajit, luv, tree-sitter, tree-sitter-parsers, utf8proc"
+TERMUX_PKG_DEPENDS="libandroid-support, libghostty-vt, libiconv, libmsgpack, libunibilium, libuv, lua51-lpeg, luajit, luv, tree-sitter, tree-sitter-parsers, utf8proc"
 TERMUX_PKG_BREAKS="neovim"
 TERMUX_PKG_CONFLICTS="neovim"
 TERMUX_PKG_HOSTBUILD=true
@@ -20,6 +19,7 @@ TERMUX_PKG_EXTRA_CONFIGURE_ARGS="
 -DCOMPILE_LUA=OFF
 -DNLUA0_HOST_PRG=$TERMUX_PKG_HOSTBUILD_DIR/libnlua0.so
 -DNVIM_HOST_PRG=$TERMUX_PKG_HOSTBUILD_DIR/nvim
+-DUSE_BUNDLED=OFF
 "
 
 termux_pkg_auto_update() {
@@ -63,6 +63,7 @@ termux_pkg_auto_update() {
 
 termux_step_host_build() {
 	termux_setup_cmake
+	termux_setup_zig
 
 	mkdir -p "$TERMUX_PKG_HOSTBUILD_DIR/deps"
 	cd "$TERMUX_PKG_HOSTBUILD_DIR/deps" || termux_error_exit "failed to perform host build for nvim"

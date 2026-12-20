@@ -1,11 +1,12 @@
-TERMUX_PKG_HOMEPAGE=https://github.com/oracle/oci-cli
+TERMUX_PKG_HOMEPAGE="https://github.com/oracle/oci-cli"
 TERMUX_PKG_DESCRIPTION="Command line interface for Oracle Cloud Infrastructure"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Cloud"
 TERMUX_PKG_LICENSE="UPL-1.0, Apache-2.0"
 TERMUX_PKG_LICENSE_FILE="LICENSE.txt"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="3.97.1"
+TERMUX_PKG_VERSION="3.99.0"
 TERMUX_PKG_SRCURL="https://github.com/oracle/oci-cli/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=8755bfd9fea428fb1e735af074eed36a5633880cc1db29d8c080ec57f5893510
+TERMUX_PKG_SHA256=69d0e086033e877ac1dd55076fddbff9e31e1acb3971793a90a3ca2a055fef6d
 TERMUX_PKG_DEPENDS="python, python-pip, python-cryptography, python-crc32c"
 TERMUX_PKG_PYTHON_RUNTIME_DEPS="oci-cli"
 TERMUX_PKG_BUILD_IN_SRC=true

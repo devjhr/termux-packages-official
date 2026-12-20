@@ -1,10 +1,11 @@
-TERMUX_PKG_HOMEPAGE=https://protonpass.github.io/pass-cli/
+TERMUX_PKG_HOMEPAGE="https://protonpass.github.io/pass-cli/"
 TERMUX_PKG_DESCRIPTION="Proton Pass Command Line Interface (CLI)"
+TERMUX_PKG_REPOLOGY_METADATA_CATEGORY="Security"
 TERMUX_PKG_LICENSE="GPL-3.0"
 TERMUX_PKG_MAINTAINER="Gouranga Das Samrat <gouranga.das.khulna@gmail.com>"
-TERMUX_PKG_VERSION="2.8.0"
+TERMUX_PKG_VERSION="2.8.2"
 TERMUX_PKG_SRCURL="https://github.com/protonpass/pass-cli/archive/refs/tags/${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=ca42434c2fb6825083e3952a0f90d2063a645ae6c25fbb5654b74a404e299d87
+TERMUX_PKG_SHA256=7712b670c36090381fd67175cf87cb4eec8cfe39fc07a8ecd87bb026bc26bb0a
 TERMUX_PKG_DEPENDS="openssl, protobuf, sqlcipher, zlib"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true

@@ -3,12 +3,13 @@ TERMUX_PKG_DESCRIPTION="Magical shell history"
 TERMUX_PKG_LICENSE="MIT"
 TERMUX_PKG_LICENSE_FILE="../../LICENSE"
 TERMUX_PKG_MAINTAINER="@termux"
-TERMUX_PKG_VERSION="18.26.0"
+TERMUX_PKG_VERSION="18.29.0"
 TERMUX_PKG_SRCURL="https://github.com/atuinsh/atuin/archive/refs/tags/v${TERMUX_PKG_VERSION}.tar.gz"
-TERMUX_PKG_SHA256=bf178c386fe6283488578faa8a5c1d30589e781a320577b64cc78c0775156a29
+TERMUX_PKG_SHA256=8688193356c2651dde7985453f0bcb6fa7969750454977264ee1976dedbd85a0
 TERMUX_PKG_DEPENDS="openssl"
 TERMUX_PKG_AUTO_UPDATE=true
 TERMUX_PKG_BUILD_IN_SRC=true
+TERMUX_PKG_EXTRA_CONFIGURE_ARGS="--no-default-features --features client,sync,check-update,daemon,ai,pty-proxy,octavo"
 
 termux_step_pre_configure() {
 	export OPENSSL_INCLUDE_DIR="$TERMUX_PREFIX/include"
@@ -18,6 +19,13 @@ termux_step_pre_configure() {
 	termux_setup_protobuf
 	termux_setup_rust
 	termux_setup_cmake
+
+	cargo fetch --target "$CARGO_TARGET_NAME"
+	local d
+	for d in "$HOME"/.cargo/registry/src/*/ratatui-image-12.*; do
+		patch --silent -p1 -d "$d" < "$TERMUX_PKG_BUILDER_DIR/ratatui-image-no-shm-android.diff" || :
+	done
+
 	TERMUX_PKG_SRCDIR+="/crates/atuin"
 	TERMUX_PKG_BUILDDIR="$TERMUX_PKG_SRCDIR"
 
